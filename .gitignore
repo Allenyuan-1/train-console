@@ -1,0 +1,10 @@
+﻿# 依赖 / 临时文件
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+node_modules/
+
+# 编辑器
+.vscode/
+.idea/

@@ -1,0 +1,123 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRAIN CONSOLE · 模型训练可视化控制台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================= 连接层 ================= -->
+<section id="connect" class="connect">
+  <div class="cc">
+    <header class="cc-head">
+      <div class="mark"></div>
+      <div class="cc-titlebox">
+        <div class="cc-title">TRAIN CONSOLE</div>
+        <div class="cc-sub">模型训练可视化控制台 · 原型 v0.9</div>
+      </div>
+      <div class="cc-alpha">ALPHA</div>
+    </header>
+
+    <div class="cc-body">
+      <div class="cc-form">
+        <div class="form-label">连接服务器</div>
+        <label class="field"><span>主机 / IP</span><input id="f-host" value="gpu-node-07.lab" spellcheck="false"></label>
+        <label class="field"><span>端口</span><input id="f-port" value="22" spellcheck="false"></label>
+        <label class="field"><span>用户</span><input id="f-user" value="trainer" spellcheck="false"></label>
+        <label class="field"><span>认证</span>
+          <select id="f-auth"><option>SSH 私钥 ~/.ssh/id_ed25519</option><option>密码</option><option>Agent 转发</option></select>
+        </label>
+        <button class="btn primary wide" id="btn-connect">连接并探测</button>
+        <div class="form-tip">连接后自动读取 GPU / 拓扑 / 软件栈，并生成环境指纹快照。</div>
+      </div>
+
+      <div class="cc-result">
+        <div class="res-head">
+          <span>环境探测</span>
+          <span class="res-count" id="probe-count">0 / 6</span>
+        </div>
+        <div class="probe-log" id="probe-log">
+          <div class="probe-idle">
+            <div>› 等待连接 gpu-node-07.lab:22</div>
+            <div>› 连上之后会依次执行：</div>
+            <div>&nbsp;&nbsp;&nbsp;nvidia-smi · nvidia-smi topo -m · lscpu</div>
+            <div>&nbsp;&nbsp;&nbsp;python -c "import torch" · df -h /data · ibstat</div>
+            <div>› 探测结果会冻结成一份环境指纹，和每个 Run 绑定。</div>
+          </div>
+        </div>
+        <div class="device-box hidden" id="device-box"></div>
+      </div>
+    </div>
+
+    <div class="cc-foot hidden" id="cc-foot">
+      <div class="env-wrap">
+        <div class="env-head">
+          <span>环境变量</span>
+          <span class="env-legend">
+            <i class="lg lg-ro"></i>只读　<i class="lg lg-rw"></i>可编辑　<i class="lg lg-se"></i>密钥
+          </span>
+        </div>
+        <div class="env-table" id="env-table"></div>
+      </div>
+      <div class="enter-box">
+        <div class="fingerprint" id="fingerprint"></div>
+        <button class="btn primary wide" id="btn-enter" disabled>进入工作台 →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 工作台 ================= -->
+<section id="app" class="app hidden">
+  <header class="topbar">
+    <div class="brand"><span class="mark sm"></span>TRAIN CONSOLE<span class="tag">α</span></div>
+    <div class="server-chip" id="server-chip"></div>
+    <div class="grow"></div>
+    <div class="top-metric" id="top-vram"></div>
+    <div class="top-metric" id="top-run"></div>
+    <button class="btn ghost" id="btn-env">环境变量</button>
+    <button class="btn primary" id="btn-run">开始训练</button>
+  </header>
+
+  <nav class="tabbar">
+    <div class="tabs" id="tabs"></div>
+    <div class="algo-sep"></div>
+    <div class="algo-label">算法</div>
+    <div class="algos" id="algos"></div>
+  </nav>
+
+  <main class="main">
+    <aside class="panel left" id="left"></aside>
+
+    <section class="canvas">
+      <div class="canvas-head">
+        <div class="ch-title">训练流水线<span class="ch-sub">PIPELINE · DAG · 4 阶段</span></div>
+        <div class="ch-actions">
+          <button class="btn ghost sm" id="btn-add">＋ 添加模块</button>
+          <button class="btn ghost sm" id="btn-pause">暂停</button>
+          <button class="btn primary sm" id="btn-run2">运行</button>
+        </div>
+      </div>
+      <div class="stage-wrap">
+        <svg class="links" id="links"></svg>
+        <div class="stage-grid" id="stage-grid"></div>
+      </div>
+    </section>
+
+    <aside class="panel right" id="right"></aside>
+  </main>
+
+  <footer class="timeline" id="timeline"></footer>
+</section>
+
+<div id="popover" class="popover hidden"></div>
+<div id="modal" class="modal hidden"><div class="modal-card" id="modal-card"></div></div>
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
+
+
